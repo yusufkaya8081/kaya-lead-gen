@@ -1,0 +1,52 @@
+# Kaya Lead Gen — runtime defaults
+# All values can be overridden at runtime via the UI or env vars.
+
+scraping:
+  headless: true             # false = watch the browser (useful for debugging)
+  delay_min_ms: 800          # min ms between Playwright interactions
+  delay_max_ms: 2000         # max ms between Playwright interactions
+  max_scroll_pages: 20       # minimum scroll iterations on the Maps result panel (actual loop uses max(this, 20))
+  detail_concurrency: 3      # concurrent Playwright pages used for detail-page fallback visits
+  block_assets: true         # abort image/media/font/css on detail visits for speed ($0)
+  # Realistic expectation: 20-40 clean results per search before bot detection kicks in.
+
+limits:
+  daily_cap: 150             # hard cap on total businesses processed today (across all jobs)
+
+enrichment:
+  scrape_contact_pages: true # fetch /contact and /about pages for email addresses
+  guess_emails: true         # generate pattern-guessed candidates (info@, first@, etc.)
+  check_mx: true             # resolve domain MX records via dnspython (NOT address verification)
+  linkedin_lookup: true      # attempt one search per business for company LinkedIn URL
+
+export:
+  output_dir: exports        # relative to project root
+  db_path: data/leads.db     # SQLite file location
+
+brain:
+  # Mode is auto-detected at startup (API > LOCAL > RULE). Override via env vars.
+  # USE_API=true + ANTHROPIC_API_KEY   → API mode  (paid)
+  # Ollama running at localhost:11434  → LOCAL mode (free, default)
+  # Neither                            → RULE mode  (always works, zero deps)
+  ollama_model: "llama3.2:3b"   # any model pulled in Ollama
+  ollama_timeout: 15            # seconds before Ollama call is abandoned → RULE fallback
+  rule_weights:
+    no_website:            40   # core buying signal — no website = highest fit
+    review_count_50plus:   20   # established business (>=50 reviews)
+    review_count_20plus:   15   # active business (>=20 reviews)
+    rating:                10   # quality signal (>=4.0 stars)
+    owner_linkedin:        15   # owner found by name or LinkedIn = personalizable outreach
+    owner_title:            5   # owner title also known = even more personalizable
+    phone:                 10   # reachable by phone
+    email_found_on_site:   10   # email scraped directly from their site (highest confidence)
+    email_pattern_inferred: 5   # email guessed from domain pattern (medium confidence)
+    email_role_guess:       2   # generic role email e.g. info@ (low confidence)
+    mx_valid:               3   # domain has valid MX records — email likely deliverable
+    social_presence:        5   # has Facebook/Instagram — active but unanchored online
+    linkedin:               5   # company LinkedIn found
+    chain_penalty:        -10   # looks like a chain/franchise
+    few_reviews_penalty:  -10   # too small / too new (<3 reviews)
+    catch_all_penalty:     -5   # catch-all domain — email deliverability uncertain
+    owner_from_website:    18   # owner name confirmed directly on their website
+    owner_generic:         12   # owner found via LinkedIn or name search
+    disposable_email_penalty: -8  # email domain is a known disposable provider

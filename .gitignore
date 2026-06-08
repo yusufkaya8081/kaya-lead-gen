@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.env
+venv/
+.venv/
+
+# Database (your scraped data — keep local)
+data/*.db
+data/*.sqlite
+
+# Node
+frontend/node_modules/
+
+# Build output (optional — can exclude or include)
+static/app/
+
+# OS
+.DS_Store
+Thumbs.db

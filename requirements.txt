@@ -1,0 +1,12 @@
+flask>=3.0
+playwright>=1.44
+playwright-stealth>=1.0.6
+requests>=2.31
+beautifulsoup4>=4.12
+dnspython>=2.6
+pandas>=2.2
+openpyxl>=3.1
+python-dotenv>=1.0
+pyyaml>=6.0
+# anthropic is optional — only needed when USE_API=true in .env
+anthropic>=0.40

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kaya Prospector</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/sidebar.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/table.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/panel.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/toasts.css') }}" />
+</head>
+<body>
+
+<!-- Hamburger (mobile) -->
+<button class="hamburger-btn" id="hamburger-btn" aria-label="Menu">☰</button>
+
+<div class="shell">
+
+  <!-- ── Sidebar ──────────────────────────────────────────────────────────── -->
+  <aside class="sidebar" id="sidebar">
+
+    <!-- Logo -->
+    <div class="sidebar-logo">
+      <div class="sidebar-logo__mark"></div>
+      <div class="sidebar-logo__name">Kaya Prospector</div>
+      <div class="sidebar-logo__tagline">Find. Enrich. Close.</div>
+    </div>
+
+    <!-- Quick search (sidebar) -->
+    <div class="sidebar-search">
+      <span class="sidebar-search__label">New Search</span>
+      <div class="sidebar-field">
+        <input id="sb-niche" type="text" placeholder="e.g. plumbers" autocomplete="off" />
+      </div>
+      <div class="sidebar-field">
+        <input id="sb-city" type="text" placeholder="City or region" autocomplete="off" />
+      </div>
+      <button class="sidebar-search__btn" id="sidebar-search-btn">Search</button>
+    </div>
+
+    <!-- Recent searches -->
+    <div class="sidebar-recent">
+      <div class="sidebar-section-title">Recent</div>
+      <div class="recent-list" id="recent-list"></div>
+    </div>
+
+    <!-- Stats strip -->
+    <div class="sidebar-stats">
+      <div class="sidebar-stat">
+        <div class="sidebar-stat__value" id="stat-leads-today">—</div>
+        <div class="sidebar-stat__label">leads<br>total</div>
+      </div>
+      <div class="sidebar-stat">
+        <div class="sidebar-stat__value" id="stat-no-website">—</div>
+        <div class="sidebar-stat__label">no<br>website</div>
+      </div>
+      <div class="sidebar-stat">
+        <div class="sidebar-stat__value" id="stat-conversions">—</div>
+        <div class="sidebar-stat__label">conver-<br>sions</div>
+      </div>
+    </div>
+
+  </aside><!-- /sidebar -->
+
+  <!-- ── Main content ──────────────────────────────────────────────────────── -->
+  <main class="main">
+
+    <!-- Search bar -->
+    <div class="search-area">
+      <form id="search-form" autocomplete="off">
+        <div class="search-bar">
+          <div class="search-bar__icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+          </div>
+          <input class="search-bar__input" id="f-niche" type="text"
+                 placeholder="e.g. plumbers" required />
+          <div class="search-bar__divider"></div>
+          <input class="search-bar__city" id="f-city" type="text"
+                 placeholder="City or region" required />
+          <button class="search-bar__btn" type="submit" id="search-btn">Search</button>
+        </div>
+      </form>
+      <div class="search-progress" id="search-progress">
+        <div class="search-progress__bar"></div>
+      </div>
+    </div>
+
+    <!-- Summary stats pills -->
+    <div class="stats-pills" id="stats-pills"></div>
+
+    <!-- Filter bar -->
+    <div class="filter-bar">
+      <span style="font-size:11px;color:var(--text-muted);font-weight:500">Website:</span>
+      <div class="filter-toggle-group">
+        <button class="filter-toggle" data-web="all">All</button>
+        <button class="filter-toggle" data-web="no_website">No site ✦</button>
+        <button class="filter-toggle" data-web="has_website">Has site</button>
+      </div>
+
+      <div class="filter-bar__sep"></div>
+
+      <div class="filter-num-group">
+        <span class="filter-num-label">Min reviews</span>
+        <input class="filter-num-input" id="filter-reviews" type="number" min="0" value="0" />
+      </div>
+
+      <div class="filter-num-group">
+        <span class="filter-num-label">Min rating</span>
+        <input class="filter-num-input" id="filter-rating" type="number" min="0" max="5" step="0.5" value="0" />
+      </div>
+
+      <input class="filter-search" id="filter-text" type="search" placeholder="Search name…" />
+
+      <button class="export-csv-btn" id="export-csv-btn">Export CSV</button>
+    </div>
+
+    <!-- Results count -->
+    <div style="padding: 8px 24px 4px; font-size:12px; color:var(--text-muted)" id="results-count"></div>
+
+    <!-- Table wrap -->
+    <div class="table-wrap" id="table-wrap">
+
+      <!-- Empty state (before first search) -->
+      <div class="empty-state" id="no-results-yet">
+        <div class="empty-state__diamond"></div>
+        <h2 class="empty-state__title">Find your next client.</h2>
+        <p class="empty-state__sub">Type a business type and city above to start building your pitch list.</p>
+        <div class="empty-state__chips">
+          <button class="suggestion-chip" data-search="dentists|Vancouver, BC">Try: "dentists · Vancouver"</button>
+          <button class="suggestion-chip" data-search="restaurants|Toronto, ON">Try: "restaurants · Toronto"</button>
+          <button class="suggestion-chip" data-search="gyms|Montreal, QC">Try: "gyms · Montreal"</button>
+          <button class="suggestion-chip" data-search="plumbers|Ottawa, ON">Try: "plumbers · Ottawa"</button>
+        </div>
+      </div>
+
+      <!-- Scan / loading state -->
+      <div class="scan-state hidden" id="scan-state">
+        <div class="scan-line-wrap">
+          <div class="scan-line"></div>
+        </div>
+        <p class="scan-state__msg">Scanning Google Maps…</p>
+        <p class="scan-state__count" id="scan-count"></p>
+        <p class="scan-state__tip">Tip: No-website leads are highlighted in red — those are your best pitch targets.</p>
+      </div>
+
+      <!-- No results after filtering -->
+      <div class="no-filter-results hidden" id="empty-state">
+        No leads match the current filters.
+      </div>
+
+      <!-- Data table -->
+      <table class="data-table" id="results-table">
+        <thead>
+          <tr>
+            <th class="col-score  sortable" data-col="score">Score <span class="sort-icon"></span></th>
+            <th class="col-name  sortable"  data-col="name">Name <span class="sort-icon"></span></th>
+            <th class="col-cat   sortable"  data-col="category">Category <span class="sort-icon"></span></th>
+            <th class="col-web   sortable"  data-col="has_website">Website?</th>
+            <th class="col-rev   sortable"  data-col="review_count">Reviews <span class="sort-icon"></span></th>
+            <th class="col-rat   sortable"  data-col="rating">Rating <span class="sort-icon"></span></th>
+            <th class="col-phone">Phone</th>
+            <th class="col-owner">Owner</th>
+            <th class="col-act">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="results-body"></tbody>
+      </table>
+
+    </div><!-- /table-wrap -->
+
+  </main><!-- /main -->
+
+</div><!-- /shell -->
+
+<!-- ── Lead detail side panel ────────────────────────────────────────────── -->
+<div class="panel-backdrop" id="panel-backdrop"></div>
+<aside class="lead-panel" id="lead-panel" aria-label="Lead detail">
+
+  <div class="panel-header">
+    <button class="panel-back" id="panel-back-btn">← Back</button>
+    <span class="panel-title" id="panel-title">Lead Detail</span>
+    <button class="panel-enrich-btn" id="panel-enrich-btn">Enrich ✦</button>
+  </div>
+
+  <div class="panel-body">
+
+    <!-- Score -->
+    <div class="panel-score-section">
+      <div class="panel-score-bar">
+        <div class="panel-score-fill" id="panel-score-fill" style="width:0%"></div>
+      </div>
+      <span class="panel-score-num" id="panel-score-num">—</span>
+      <span class="panel-score-label" id="panel-score-lbl"></span>
+    </div>
+
+    <!-- Signals bar -->
+    <div class="panel-signals" id="panel-signals"></div>
+
+    <!-- Fields -->
+    <div class="panel-field" id="pf-address">
+      <div class="panel-field__icon">📍</div>
+      <div class="panel-field__content">
+        <div class="panel-field__label">Address</div>
+        <div class="panel-field__value muted">—</div>
+      </div>
+    </div>
+
+    <div class="panel-field" id="pf-phone">
+      <div class="panel-field__icon">📞</div>
+      <div class="panel-field__content">
+        <div class="panel-field__label">Phone</div>
+        <div class="panel-field__value muted">Not found</div>
+      </div>
+    </div>
+
+    <div class="panel-field" id="pf-website">
+      <div class="panel-field__icon">🌐</div>
+      <div class="panel-field__content">
+        <div class="panel-field__label">Website</div>
+        <div class="panel-field__value muted">Not found</div>
+      </div>
+    </div>
+
+    <div class="panel-field" id="pf-owner">
+      <div class="panel-field__icon">👤</div>
+      <div class="panel-field__content">
+        <div class="panel-field__label">Owner / Manager</div>
+        <div class="panel-field__value muted">Not found</div>
+      </div>
+    </div>
+
+    <div class="panel-field" id="pf-email">
+      <div class="panel-field__icon">✉</div>
+      <div class="panel-field__content">
+        <div class="panel-field__label">Email</div>
+        <div class="panel-field__value muted">Not found</div>
+      </div>
+    </div>
+
+    <!-- Why this lead -->
+    <div class="panel-why">
+      <div class="panel-why__label">Why this lead?</div>
+      <p class="panel-why__text" id="panel-why-text">Run enrichment to generate insight.</p>
+    </div>
+
+  </div><!-- /panel-body -->
+
+  <div class="panel-footer">
+    <a class="btn btn-outline" id="panel-maps-link" href="#" target="_blank">Open in Maps ↗</a>
+    <button class="btn btn-outline" id="panel-copy-btn">Copy details</button>
+  </div>
+
+</aside><!-- /lead-panel -->
+
+<!-- Toast container -->
+<div class="toasts" id="toasts"></div>
+
+<script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+</body>
+</html>
